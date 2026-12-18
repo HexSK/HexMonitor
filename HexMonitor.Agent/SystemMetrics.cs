@@ -5,4 +5,8 @@ public class SystemMetrics
     public string Hostname { get; set; } = "";
     public string OS { get; set; } = "";
     public int CpuCores { get; set; }
+    public long TotalMemory { get; set; }
+    public long AvailableMemory { get; set; }
+    public long[] TotalDisks { get; set; } = [];
+    public long[] UsedDisks { get; set; } = [];
 }

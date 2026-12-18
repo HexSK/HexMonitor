@@ -1,6 +1,3 @@
-using System.Dynamic;
-using System.Security.Cryptography.X509Certificates;
-
 namespace HexMonitor.Agent;
 
 public class MetricsCollector
@@ -32,16 +29,31 @@ public class MetricsCollector
         memory["usedMemory"] = memory["totalMemory"] - memory["availableMemory"];
         return memory;
     }
+
+    public Dictionary<string, long[]> GetDiskInfo()
+    {
+        DriveInfo sda = new DriveInfo("/");
+        DriveInfo wdblue = new DriveInfo("/mnt/465-wdblue");
+
+        return new Dictionary<string, long[]>
+        {
+            ["totalDisks"] = [sda.TotalSize, wdblue.TotalSize],
+            ["usedDisks"] = [sda.AvailableFreeSpace, wdblue.AvailableFreeSpace]
+        };
+    }
     public SystemMetrics Collect()
     {
         Dictionary<string, long> memory = ParseMemInfo();
+        Dictionary<string, long[]> disks = GetDiskInfo();
         return new SystemMetrics
         {
             Hostname = Environment.MachineName,
             CpuCores = Environment.ProcessorCount,
             OS = Environment.OSVersion.ToString(),
             TotalMemory = memory["totalMemory"],
-            AvailableMemory = memory["availableMemory"]
+            AvailableMemory = memory["availableMemory"],
+            TotalDisks = disks["totalDisks"],
+            UsedDisks = disks["usedDisks"]
         };
     }
 }

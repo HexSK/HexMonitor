@@ -11,4 +11,5 @@ public class SystemMetrics
     public long[] UsedDisks { get; set; } = [];
     public long IdleCpu { get; set; }
     public long TotalCpu { get; set; }
+    public double? CpuUsage { get; set; }
 }

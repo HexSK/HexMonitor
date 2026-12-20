@@ -1,12 +1,15 @@
 using System.ComponentModel.DataAnnotations;
 using System.Diagnostics.CodeAnalysis;
+using System.Reflection.Metadata.Ecma335;
+using System.Runtime.CompilerServices;
 
 namespace HexMonitor.Agent;
 
 public class MetricsCollector
 {
+    private Dictionary<string, long>? oldCpuStats = null;
 
-    public  Dictionary<string, long> ParseMemInfo()
+    public Dictionary<string, long> ParseMemInfo()
     {
         var memory = new Dictionary<string, long>
         {
@@ -18,15 +21,15 @@ public class MetricsCollector
         {
             if (line.StartsWith("MemTotal:"))
             {
-               memory["totalMemory"] = long.Parse(
-                line.Split(' ', StringSplitOptions.RemoveEmptyEntries)[1]
-               );
+                memory["totalMemory"] = long.Parse(
+                 line.Split(' ', StringSplitOptions.RemoveEmptyEntries)[1]
+                );
             }
             if (line.StartsWith("MemAvailable:"))
             {
-               memory["availableMemory"] = long.Parse(
-                line.Split(' ', StringSplitOptions.RemoveEmptyEntries)[1]
-               );
+                memory["availableMemory"] = long.Parse(
+                 line.Split(' ', StringSplitOptions.RemoveEmptyEntries)[1]
+                );
             }
         }
         memory["usedMemory"] = memory["totalMemory"] - memory["availableMemory"];
@@ -45,7 +48,7 @@ public class MetricsCollector
         };
     }
 
-    public Dictionary<string, long> ReadCpuStats()
+    public static Dictionary<string, long> ReadCpuStats()
     {
         string line = File.ReadAllLines("/proc/stat")[0];
 
@@ -62,8 +65,34 @@ public class MetricsCollector
         for (int i = 1; i < 9; i++)
         {
             cpuStats["totalCpu"] += long.Parse(parts[i]);
-        };
+        }
+        ;
         return cpuStats;
+    }
+
+    public double? CalculateCpuUsage()
+    {
+        Dictionary<string, long> newCpuStats = ReadCpuStats();
+        if (oldCpuStats == null)
+        {
+            oldCpuStats = newCpuStats;
+            return null;
+        }
+        else
+        {
+            long deltaTotal = newCpuStats["totalCpu"] - oldCpuStats["totalCpu"];
+            long deltaIdle = newCpuStats["idleCpu"] - oldCpuStats["idleCpu"];
+            if (deltaTotal == 0)
+            {
+                return null;
+            }
+            else
+            {
+                oldCpuStats = newCpuStats;
+                return 100.0 * (deltaTotal - deltaIdle) / deltaTotal;
+            }
+        }
+
     }
 
     public SystemMetrics Collect()
@@ -81,7 +110,8 @@ public class MetricsCollector
             TotalDisks = disks["totalDisks"],
             UsedDisks = disks["usedDisks"],
             IdleCpu = cpuStats["idleCpu"],
-            TotalCpu = cpuStats["totalCpu"]
+            TotalCpu = cpuStats["totalCpu"],
+            CpuUsage = CalculateCpuUsage(),
         };
     }
 }

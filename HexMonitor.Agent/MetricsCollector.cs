@@ -3,7 +3,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Reflection.Metadata.Ecma335;
 using System.Runtime.CompilerServices;
 
-namespace HexMonitor.Agent;
+namespace HexMonitor.Shared;
 
 public class MetricsCollector
 {

@@ -1,4 +1,4 @@
-namespace HexMonitor.Agent;
+namespace HexMonitor.Shared;
 
 public class SystemMetrics
 {

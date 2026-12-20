@@ -10,4 +10,8 @@
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.16" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\HexMonitor.Shared\HexMonitor.Shared.csproj" />
+  </ItemGroup>
+
 </Project>

@@ -9,4 +9,6 @@ public class SystemMetrics
     public long AvailableMemory { get; set; }
     public long[] TotalDisks { get; set; } = [];
     public long[] UsedDisks { get; set; } = [];
+    public long IdleCpu { get; set; }
+    public long TotalCpu { get; set; }
 }

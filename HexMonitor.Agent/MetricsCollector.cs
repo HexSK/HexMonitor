@@ -1,3 +1,6 @@
+using System.ComponentModel.DataAnnotations;
+using System.Diagnostics.CodeAnalysis;
+
 namespace HexMonitor.Agent;
 
 public class MetricsCollector
@@ -41,10 +44,33 @@ public class MetricsCollector
             ["usedDisks"] = [sda.AvailableFreeSpace, wdblue.AvailableFreeSpace]
         };
     }
+
+    public Dictionary<string, long> ReadCpuStats()
+    {
+        string line = File.ReadAllLines("/proc/stat")[0];
+
+        string[] parts = line.Split(
+            ' ', StringSplitOptions.RemoveEmptyEntries
+        );
+
+        Dictionary<string, long> cpuStats = new Dictionary<string, long>
+        {
+            ["idleCpu"] = long.Parse(parts[4]) + long.Parse(parts[5]),
+            ["totalCpu"] = 0
+        };
+
+        for (int i = 1; i < 9; i++)
+        {
+            cpuStats["totalCpu"] += long.Parse(parts[i]);
+        };
+        return cpuStats;
+    }
+
     public SystemMetrics Collect()
     {
         Dictionary<string, long> memory = ParseMemInfo();
         Dictionary<string, long[]> disks = GetDiskInfo();
+        Dictionary<string, long> cpuStats = ReadCpuStats();
         return new SystemMetrics
         {
             Hostname = Environment.MachineName,
@@ -53,7 +79,9 @@ public class MetricsCollector
             TotalMemory = memory["totalMemory"],
             AvailableMemory = memory["availableMemory"],
             TotalDisks = disks["totalDisks"],
-            UsedDisks = disks["usedDisks"]
+            UsedDisks = disks["usedDisks"],
+            IdleCpu = cpuStats["idleCpu"],
+            TotalCpu = cpuStats["totalCpu"]
         };
     }
 }

@@ -1,25 +1,52 @@
 using System.Collections.Concurrent;
 using System.Text.Json;
 using HexMonitor.Shared;
+using Microsoft.EntityFrameworkCore;
+
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddDbContext<MonitorDbContext>(options => options.UseSqlite("Data Source=hexmonitor.db"));
+
 var app = builder.Build();
 
-var servers = new ConcurrentDictionary<string, SystemMetrics>();
+// var servers = new ConcurrentDictionary<string, SystemMetrics>();
+
+var options = new JsonSerializerOptions(JsonSerializerDefaults.General)
+{
+    WriteIndented = true
+};
 
 
 app.MapGet("/", () => "HexMonitor.API");
 
-app.MapPost("/metrics", (SystemMetrics metrics) =>
+app.MapPost("/metrics", async (SystemMetrics metrics, MonitorDbContext db) =>
 {
-    servers[metrics.Hostname] = metrics;
-    Console.WriteLine("Received: " + JsonSerializer.Serialize(metrics));
+    db.Metrics.Add(metrics);
+    await db.SaveChangesAsync();
+    Console.WriteLine("Received: " + JsonSerializer.Serialize(metrics, options));
+
     return Results.Ok();
 });
 
-app.MapGet("/metrics", () =>
+
+app.MapGet("/metrics", (MonitorDbContext db) =>
 {
-    return servers;
+    return db.Metrics.ToListAsync();
+});
+
+app.MapGet("/metrics/{hostname}", (string hostname, MonitorDbContext db) =>
+{
+   return db.Metrics
+            .Where(m => m.Hostname == hostname)
+            .OrderDescending(); 
+});
+
+app.MapGet("/metrics/{hostname}/latest", (string hostname, MonitorDbContext db) =>
+{
+   return db.Metrics
+            .Where(m => m.Hostname == hostname)
+            .OrderDescending()
+            .FirstOrDefaultAsync(); 
 });
 
 app.Run();

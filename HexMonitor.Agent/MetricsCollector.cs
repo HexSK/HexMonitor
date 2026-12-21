@@ -102,6 +102,7 @@ public class MetricsCollector
         Dictionary<string, long> cpuStats = ReadCpuStats();
         return new SystemMetrics
         {
+            Timestamp = DateTime.UtcNow,
             Hostname = Environment.MachineName,
             CpuCores = Environment.ProcessorCount,
             OS = Environment.OSVersion.ToString(),

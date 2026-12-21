@@ -3,7 +3,7 @@ namespace HexMonitor.Shared;
 public class SystemMetrics
 {
     public int Id { get; set; }
-    public string Timestamp { get; set; } = "";
+    public DateTime Timestamp { get; set; }
     public string Hostname { get; set; } = "";
     public string OS { get; set; } = "";
     public int CpuCores { get; set; }

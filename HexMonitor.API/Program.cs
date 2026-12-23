@@ -9,12 +9,31 @@ builder.Services.AddDbContext<MonitorDbContext>(options => options.UseSqlite("Da
 
 var app = builder.Build();
 
-// var servers = new ConcurrentDictionary<string, SystemMetrics>();
 
 var options = new JsonSerializerOptions(JsonSerializerDefaults.General)
 {
     WriteIndented = true
 };
+
+EnvReader.Load(".env");
+
+var expectedKey = Environment.GetEnvironmentVariable("API_KEY");
+
+if (string.IsNullOrWhiteSpace(expectedKey))
+    throw new InvalidOperationException("API_KEY missing");
+
+app.Use(async (context, next) =>
+{
+    if (context.Request.Headers.TryGetValue("X-API-Key", out var apiKey)
+        && apiKey == expectedKey)
+    {
+        await next(context);
+        return;
+    }
+
+    context.Response.StatusCode = 401;
+    await context.Response.WriteAsync("Unauthorized");
+});
 
 
 app.MapGet("/", () => "HexMonitor.API");

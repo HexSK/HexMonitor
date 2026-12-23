@@ -3,7 +3,10 @@ using System.Net.Http.Json;
 
 MetricsCollector collector = new MetricsCollector();
 
+EnvReader.Load(".env");
+
 var httpClient = new HttpClient();
+httpClient.DefaultRequestHeaders.Add("X-API-Key", Environment.GetEnvironmentVariable("API_KEY"));
 
 while (true)
 {

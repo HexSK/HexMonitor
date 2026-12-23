@@ -132,4 +132,6 @@ $RECYCLE.BIN/
 
 _NCrunch*
 
-*.env
+.env
+.env.*
+!.env.example
